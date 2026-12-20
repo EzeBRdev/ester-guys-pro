@@ -30,7 +30,7 @@ function cliente(nome){
 
     const a=cliente('A'), b=cliente('B');
     await Promise.all([a.open,b.open]);
-    a.send({type:'create',name:'Ezequiel',color:'#ff5d8f',acc:'coroa',map:'corrida',mode:'corrida'});
+    a.send({type:'create',name:'Jogador1',color:'#ff5d8f',acc:'coroa',map:'corrida',mode:'corrida'});
     const wa=await a.wait(m=>m.type==='welcome');
     ok(/^[A-Z2-9]{6}$/.test(wa.code),'sala criada com código de 6 letras: '+wa.code);
     b.send({type:'join',code:wa.code,name:'Amigo',color:'#4361ee',acc:'laco'});

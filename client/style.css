@@ -43,3 +43,34 @@ label.check{flex-direction:row;align-items:center}
 #btn-jump{position:absolute;right:24px;bottom:40px;width:104px;height:104px;border-radius:50%;background:linear-gradient(180deg,#ffb703,#fb8500);color:#fff;font-size:19px;pointer-events:auto}
 @media(hover:hover) and (pointer:fine){#joystick,#btn-jump{opacity:.55}}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#222;color:#fff;font-weight:700;padding:12px 18px;border-radius:14px;z-index:50;max-width:92vw;text-align:center}
+
+/* ===== v2 visual ===== */
+/* Ester Guys Pro v2 — acréscimos ao style.css (menu profissional, HUD, pódio).
+   O fundo 3D animado é o próprio canvas do jogo atrás das telas:
+   por isso as telas ganham degradê translúcido em vez de fundo opaco. */
+.screen{background:linear-gradient(180deg,rgba(46,127,232,.18),rgba(255,93,143,.16) 70%,rgba(0,0,0,.18))}
+.logo{filter:drop-shadow(0 6px 14px rgba(0,0,0,.35));animation:logoFloat 3.2s ease-in-out infinite}
+@keyframes logoFloat{0%,100%{transform:rotate(-3deg) translateY(0)}50%{transform:rotate(-3deg) translateY(-7px)}}
+.menu-card{background:rgba(255,255,255,.92);backdrop-filter:blur(6px);border:3px solid rgba(255,255,255,.85);
+  box-shadow:0 18px 44px rgba(20,30,80,.35)}
+button{transition:transform .08s,filter .15s}
+button:hover{filter:brightness(1.06)}
+button.big{font-size:21px;padding:18px;border-radius:18px;letter-spacing:.4px}
+button.primary{background:linear-gradient(180deg,#0ee6ae,#04a97c);box-shadow:0 6px 0 #037a5a,0 12px 22px rgba(4,169,124,.4)}
+button.primary:active{box-shadow:0 2px 0 #037a5a}
+#btn-multi{background:linear-gradient(180deg,#5b7cff,#4361ee);color:#fff;box-shadow:0 6px 0 #2b3f9e}
+#btn-jump{box-shadow:0 6px 0 rgba(0,0,0,.25),0 10px 24px rgba(251,133,0,.45)}
+#hud-top>div{backdrop-filter:blur(4px);border:2px solid rgba(255,255,255,.35)}
+#hud-ranking{backdrop-filter:blur(4px);border:2px solid rgba(255,255,255,.25)}
+#hud-pos{font-size:17px}
+/* Pódio de vitória */
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:10px;margin:6px 0 2px}
+.podium-step{display:flex;flex-direction:column;align-items:center;gap:4px;width:31%}
+.podium-medal{font-size:34px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.3))}
+.podium-name{font-weight:900;font-size:14px;text-align:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.podium-block{width:100%;display:flex;align-items:flex-start;justify-content:center;padding-top:8px;
+  font-size:26px;font-weight:900;color:#fff;border-radius:12px 12px 0 0;text-shadow:1px 1px 0 rgba(0,0,0,.3)}
+.podium-step.p1 .podium-block{height:92px;background:linear-gradient(180deg,#ffd700,#f5a623)}
+.podium-step.p2 .podium-block{height:64px;background:linear-gradient(180deg,#cfd8e3,#93a5bb)}
+.podium-step.p3 .podium-block{height:46px;background:linear-gradient(180deg,#e8a06a,#b96a35)}
+@media(prefers-reduced-motion:reduce){.logo{animation:none}button{transition:none}}

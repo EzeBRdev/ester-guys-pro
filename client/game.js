@@ -1,4 +1,7 @@
 import * as THREE from 'three';
+import { makeSky, makeCloudsAndIslands, makeLights, glossyMat,
+  ParticlePool, makeParticlePoints, CONFETTI_COLORS,
+  createAdaptiveQuality, podiumHTML } from './visual.js';
 const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const lerp=(a,b,t)=>a+(b-a)*t;
@@ -30,25 +33,37 @@ const sfx={
 // ---------- Three.js ----------
 const canvas=$('game');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:cfg.quality!=='leve',powerPreference:'high-performance'});
+const qualityCap=()=>cfg.quality==='leve'?0:cfg.quality==='normal'?1:2;
+let fxScale=1,curTier=null,adaptive=null;
+function makeAdaptive(){
+  adaptive=createAdaptiveQuality({startTier:qualityCap(),maxTier:qualityCap(),onApply(tier){
+    curTier=tier;
+    renderer.setPixelRatio(Math.min(devicePixelRatio||1,tier.pixelRatio));
+    renderer.setSize(innerWidth,innerHeight);
+    fxScale=tier.particles;
+  }});
+}
 function applyQuality(){
-  renderer.setPixelRatio(cfg.quality==='leve'?1:cfg.quality==='normal'?Math.min(devicePixelRatio,1.5):Math.min(devicePixelRatio,2));
-  renderer.setSize(innerWidth,innerHeight);
+  if(adaptive&&curTier){
+    renderer.setPixelRatio(Math.min(devicePixelRatio||1,curTier.pixelRatio));
+    renderer.setSize(innerWidth,innerHeight);
+  }else makeAdaptive();
 }
 applyQuality(); addEventListener('resize',applyQuality);
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();toast('A placa de vídeo pausou (contexto WebGL perdido). Toque para recarregar.');canvas.onclick=()=>location.reload();});
 const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x87ceeb); scene.fog=new THREE.Fog(0x87ceeb,60,160);
+scene.fog=new THREE.Fog(0x87ceeb,60,160);
+scene.add(makeSky(THREE));
 const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,0.1,300);
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();});
-scene.add(new THREE.HemisphereLight(0xffffff,0x66aa66,0.95));
-const sun=new THREE.DirectionalLight(0xffffff,1.1); sun.position.set(20,40,10); scene.add(sun);
-const MAT=c=>new THREE.MeshLambertMaterial({color:c});
+scene.add(makeLights(THREE));
+const MAT=c=>glossyMat(THREE,c);
 const BOX=new THREE.BoxGeometry(1,1,1), SPH=new THREE.SphereGeometry(1,14,12), CYL=new THREE.CylinderGeometry(1,1,1,12);
-// nuvens decorativas baratas
-const clouds=new THREE.Group();
-for(let i=0;i<24;i++){const m=new THREE.Mesh(SPH,MAT(0xffffff));m.scale.set(3+Math.random()*4,1.2,2+Math.random()*2);
-  m.position.set((Math.random()-0.5)*180,26+Math.random()*16,-Math.random()*220+30);clouds.add(m);}
-scene.add(clouds);
+// nuvens e ilhas flutuantes decorativas (instanciadas, baratas)
+const decor=makeCloudsAndIslands(THREE); scene.add(decor);
+// partículas (poeira/confete) com pool reutilizável
+const pool=new ParticlePool(320);
+const fx=makeParticlePoints(THREE,pool); scene.add(fx.points);
 // ---------- personagem ----------
 const COLORS=['#ff5d8f','#ffb703','#06d6a0','#4361ee','#9b5de5','#f15bb5','#00bbf9','#fee440','#ff7b54','#7bd88f','#ffffff','#333333'];
 const ACCS=[['nenhum','Nenhum'],['coroa','👑 Coroa'],['chapeu','🎩 Chapéu'],['laco','🎀 Laço'],['oculos','🕶️ Óculos'],['antena','📡 Antena'],['estrela','⭐ Estrela']];
@@ -220,7 +235,7 @@ function buildMap(mapId,seed=1){
       for(let i=0;i<5;i++){const leaf=new THREE.Mesh(BOX,MAT(0x2ec4b6));leaf.scale.set(2.4,0.12,0.6);
         const a=i/5*Math.PI*2;leaf.position.set(o.x+Math.cos(a)*1.1,o.y+3.5,o.z+Math.sin(a)*1.1);leaf.rotation.y=-a;leaf.rotation.z=0.35;group.add(leaf);}}
   }
-  scene.background.set(sky); scene.fog.color.set(sky);
+  scene.fog.color.set(sky);
   scene.add(group);
   world={group,platforms,obstacles,spawn,finish,killY,length,waypoints,arena,mapId,seed,shrink:1};
   return world;
@@ -263,7 +278,7 @@ function physicsStep(a,dt,input,time){
   a.vel.z+= (input.z*SPEED-a.vel.z)*Math.min(1,accel*dt/SPEED*2.2);
   if(input.jump) a.jumpBuf=0.12; else a.jumpBuf=Math.max(0,a.jumpBuf-dt);
   a.coyote=a.ground?0.12:Math.max(0,a.coyote-dt);
-  if(a.jumpBuf>0&&a.coyote>0){a.vel.y=JUMP;a.ground=false;a.coyote=0;a.jumpBuf=0;if(a===player)sfx.jump();}
+  if(a.jumpBuf>0&&a.coyote>0){a.vel.y=JUMP;a.ground=false;a.coyote=0;a.jumpBuf=0;if(a===player){sfx.jump();pool.spawn(a.pos.x,a.pos.y+0.1,a.pos.z,{count:Math.round(10*fxScale),color:[1,1,1],speed:1.6,up:0.8,life:0.45});}}
   a.vel.y+=GRAV*dt; a.vel.y=Math.max(a.vel.y,-30);
   const prevY=a.pos.y;
   a.pos.x+=a.vel.x*dt; a.pos.z+=a.vel.z*dt; a.pos.y+=a.vel.y*dt;
@@ -275,7 +290,7 @@ function physicsStep(a,dt,input,time){
     const top=p.y;
     if(a.vel.y<=0.5&&prevY>=top-0.35&&a.pos.y<=top+0.02){
       a.pos.y=top;
-      if(p.type==='bounce'){a.vel.y=15;a.ground=false;if(a===player)sfx.bounce();}
+      if(p.type==='bounce'){a.vel.y=15;a.ground=false;if(a===player){sfx.bounce();pool.spawn(a.pos.x,a.pos.y+0.1,a.pos.z,{count:Math.round(16*fxScale),color:[1,0.36,0.56],speed:2,up:3,life:0.6});}}
       else{a.vel.y=0;a.ground=true;standing=p;}
     }else if(a.pos.y<top-0.25&&a.pos.y>top-p.h-1.1&&prevY<top-0.25){
       // colisão lateral simples: empurra p/ fora pelo menor eixo
@@ -284,6 +299,7 @@ function physicsStep(a,dt,input,time){
       else a.pos.z=p.z+Math.sign(dz||1)*hd;
     }
   }
+  if(!wasGround&&a.ground&&a===player)pool.spawn(a.pos.x,a.pos.y+0.1,a.pos.z,{count:Math.round(12*fxScale),color:[1,1,1],speed:1.8,up:0.7,life:0.5});
   a.standing=standing;
   if(standing){
     if(standing.w>=5&&Math.random()<0.02) a.checkpoint={x:a.pos.x,y:a.pos.y+0.2,z:a.pos.z};}
@@ -374,6 +390,7 @@ function checkFinish(a){
   if(d<4.6&&Math.abs(a.pos.y-world.finish.y)<3){
     a.finished=true;a.place=++game.places;a.anim='celebrate';a.finishTime=game.elapsed;
     if(a===player){
+      pool.spawn(a.pos.x,a.pos.y+2,a.pos.z,{count:Math.round(140*fxScale),color:CONFETTI_COLORS,speed:4.5,up:5.5,life:1.6,gravity:-7});
       sfx.win();hudMsg('🏆 Você chegou em '+a.place+'º!');
       const key=game.map+'_'+game.mode,prev=cfg.records[key];
       if(!prev||game.elapsed<prev){cfg.records[key]=+game.elapsed.toFixed(1);persist();}
@@ -409,6 +426,8 @@ function endGame(){
   const r=ranking();
   const myPlace=r.indexOf(player)+1;
   $('result-title').textContent=player&&player.eliminated?'💀 Eliminado!':myPlace===1?'🏆 VITÓRIA!':'🏁 Fim da partida — '+myPlace+'º lugar';
+  $('result-podium').innerHTML=podiumHTML(r,escapeHtml);
+  if(myPlace===1&&player)pool.spawn(player.pos.x,player.pos.y+2.5,player.pos.z,{count:Math.round(160*fxScale),color:CONFETTI_COLORS,speed:5,up:6,life:1.8,gravity:-7});
   $('result-list').innerHTML=r.map((a,i)=>'<li>'+(i+1)+'º — '+escapeHtml(a.name)+
     (a.finishTime?' ('+a.finishTime.toFixed(1)+'s)':a.eliminated?' (eliminado)':'')+'</li>').join('');
   if(myPlace!==1&&player&&!player.eliminated)sfx.lose();
@@ -457,6 +476,10 @@ function wsUrl(){
   return 'ws://localhost:3000';
 }
 function netConnect(cb){
+  if(location.hostname.endsWith('github.io')){
+    $('multi-status').textContent='No GitHub Pages só dá pra jogar contra bots. Multiplayer: baixe o jogo e rode node server/server.js (mesmo Wi-Fi) — veja o README.';
+    return;
+  }
   if(net.ws&&net.ws.readyState===1)return cb&&cb();
   $('multi-status').textContent='Conectando ao servidor…';
   const ws=new WebSocket(wsUrl()); net.ws=ws;
@@ -483,6 +506,7 @@ function netMessage(m){
   if(m.type==='eliminated'){hudMsg('💀 '+m.name+' foi eliminado');return;}
   if(m.type==='result'){
     $('result-title').textContent='🏆 Classificação final';
+    $('result-podium').innerHTML=podiumHTML(m.ranking,escapeHtml);
     $('result-list').innerHTML=m.ranking.map((r,i)=>'<li>'+(i+1)+'º — '+escapeHtml(r.name)+
       (r.time?' ('+(r.time/1000).toFixed(1)+'s)':r.eliminated?' (eliminado)':'')+'</li>').join('');
     game.phase='finished';showScreen('screen-result');$('hud').classList.add('hidden');return;
@@ -580,7 +604,7 @@ function bindUI(){
   $('cfg-sens').value=cfg.sens;$('cfg-fps').checked=cfg.showFps;
   $('cfg-volume').oninput=e=>{cfg.volume=+e.target.value;persist();audioInit();applyVolume();sfx.click();};
   $('cfg-mute').onchange=e=>{cfg.mute=e.target.checked;persist();applyVolume();};
-  $('cfg-quality').onchange=e=>{cfg.quality=e.target.value;persist();applyQuality();toast('Qualidade: '+e.target.value+' (antialias vale ao recarregar)');};
+  $('cfg-quality').onchange=e=>{cfg.quality=e.target.value;persist();makeAdaptive();toast('Qualidade: '+e.target.value+' (antialias vale ao recarregar)');};
   $('cfg-sens').oninput=e=>{cfg.sens=+e.target.value;persist();};
   $('cfg-fps').onchange=e=>{cfg.showFps=e.target.checked;persist();};
 }
@@ -639,7 +663,9 @@ function loop(now){
     a.ch.group.rotation.y=a.rot;
     animateCharacter(a.ch,a.anim,0,dt,time);
   }
-  clouds.position.x=Math.sin(time*0.02)*4;
+  decor.position.x=Math.sin(time*0.02)*4;
+  pool.update(dt); fx.sync();
+  if(adaptive)adaptive.step(dt*1000,now);
   // câmera
   if(player&&(game.phase!=='menu')){
     const dist=9.5,cx=player.pos.x-Math.sin(camYaw)*Math.cos(camPitch)*dist,

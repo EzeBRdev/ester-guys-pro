@@ -28,9 +28,9 @@
 <!-- MENU -->
 <section id="screen-menu" class="screen">
   <div class="logo"><span class="logo-ester">ESTER</span><span class="logo-guys">GUYS</span><span class="logo-pro">PRO</span></div>
-  <p class="tagline">Corrida de obstáculos 3D no navegador — original, em português, sem instalar nada!</p>
+  <p class="tagline">Corrida de obstáculos 3D no navegador — original, em português, sem instalar nada! (v2)</p>
   <div class="menu-card">
-    <label>Seu nome <input id="input-name" maxlength="16" placeholder="Ex.: Ezequiel"></label>
+    <label>Seu nome <input id="input-name" maxlength="16" placeholder="Ex.: Jogador"></label>
     <button id="btn-play" class="big primary">▶ JOGAR (contra bots)</button>
     <button id="btn-multi" class="big">🌐 MULTIPLAYER</button>
     <div class="row">
@@ -118,6 +118,7 @@
 <section id="screen-result" class="screen hidden">
   <h2 id="result-title">🏆 Vitória!</h2>
   <div class="menu-card">
+    <div id="result-podium"></div>
     <ol id="result-list"></ol>
     <button id="btn-again" class="big primary">↻ Jogar de novo</button>
     <button id="btn-result-menu" class="back">← Menu</button>
