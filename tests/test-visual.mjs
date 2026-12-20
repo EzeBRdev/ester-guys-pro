@@ -18,7 +18,7 @@ const ok = (name, cond) => { console.log((cond ? 'PASS' : 'FAIL') + ' ' + name);
   let now = 0, changes = 0, prev = q.tier;
   for (let i = 0; i < 900; i++) { now += 16; q.step(16, now); if (q.tier !== prev) { changes++; prev = q.tier; } }
   ok('fps alto sobe tier', q.tier === TIERS.length - 1);
-  ok('sem oscilação (<=2 trocas)', changes <= 2);
+  ok('sem oscilação (<=1 troca por tier)', changes <= TIERS.length - 1);
 }
 // Frame absurdo (aba travada) não derruba a qualidade
 {

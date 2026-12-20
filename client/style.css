@@ -74,3 +74,31 @@ button.primary:active{box-shadow:0 2px 0 #037a5a}
 .podium-step.p2 .podium-block{height:64px;background:linear-gradient(180deg,#cfd8e3,#93a5bb)}
 .podium-step.p3 .podium-block{height:46px;background:linear-gradient(180deg,#e8a06a,#b96a35)}
 @media(prefers-reduced-motion:reduce){.logo{animation:none}button{transition:none}}
+
+/* ===== v3: HUD sem sobreposição + controles de toque ===== */
+#hud-top{top:calc(8px + env(safe-area-inset-top));left:calc(8px + env(safe-area-inset-left));right:calc(8px + env(safe-area-inset-right));font-size:14px}
+#hud-map{max-width:38vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#hud-ranking{top:calc(54px + env(safe-area-inset-top));left:calc(8px + env(safe-area-inset-left));
+  font-size:12px;line-height:1.45;min-width:0;max-width:42vw;padding:6px 9px;pointer-events:auto}
+#btn-ranking{background:transparent;box-shadow:none;color:#fff;padding:0 2px;font-size:13px}
+#hud-ranking.collapsed #ranking-list{display:none}
+#ranking-list{margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hud-msg{top:auto;bottom:calc(158px + env(safe-area-inset-bottom));left:50%;right:auto;transform:translateX(-50%);
+  width:max-content;max-width:min(92vw,560px);font-size:clamp(17px,4.6vw,28px);
+  background:rgba(10,16,40,.55);border:2px solid rgba(255,255,255,.35);
+  border-radius:16px;padding:8px 16px;backdrop-filter:blur(4px)}
+#hud-msg:empty{display:none}
+#countdown{pointer-events:none}
+#btn-pause{top:calc(54px + env(safe-area-inset-top));right:calc(8px + env(safe-area-inset-right));width:44px;height:44px}
+#joystick{left:calc(18px + env(safe-area-inset-left));bottom:calc(22px + env(safe-area-inset-bottom));touch-action:none}
+#btn-jump{right:calc(20px + env(safe-area-inset-right));bottom:calc(34px + env(safe-area-inset-bottom));
+  touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#btn-jump.pressed{transform:translateY(4px) scale(.96);filter:brightness(1.15)}
+@media(max-width:560px){
+  #hud-top{font-size:12px;gap:5px}
+  #hud-top>div{padding:5px 8px;border-radius:10px}
+  #hud-pos{font-size:14px}
+  #hud-ranking{font-size:11px;max-width:46vw}
+  #joystick{width:116px;height:116px}
+  #btn-jump{width:96px;height:96px;font-size:18px}
+}

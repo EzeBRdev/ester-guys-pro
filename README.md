@@ -52,23 +52,33 @@ Passe o link + código da sala pros amigos.
 | Pular | Espaço | Botão **PULAR** (direita) |
 | Câmera | Arrastar o mouse | Arrastar a tela |
 
-## 🗺️ Mapas, modos e visual (v2)
+## 🗺️ Mapas, modos e visual (v3)
 
 **Mapas:** Corrida Insana • Montanha Maluca • Arena Giratória • Ponte do Caos •
 Paraíso Tropical • Sobrevivência Extrema (arena que encolhe).
 
 **Modos:** 🏁 Corrida • 🛡️ Sobrevivência • ❌ Eliminação (3 vidas) • 🎯 Treino (bots).
 
-**Visual v2:** céu degradê, nuvens e ilhas flutuantes, luz hemisfério + direcional
-com brilho especular suave, cores vivas, partículas no pulo/aterrissagem/chegada,
-confete e pódio na vitória, menu com fundo 3D animado e personagem girando,
-personagens com 12 cores + 7 acessórios e nome flutuante, HUD limpo com FPS,
-**qualidade adaptativa** (se o FPS cair, o jogo reduz pixelRatio/partículas sozinho
-e volta a subir quando sobra folga).
+**Visual v3 (qualidade máxima):** sombras reais suaves (PCFSoft, câmera de sombra
+seguindo o jogador), materiais PBR com **texturas procedurais** (grama, areia,
+pedra, madeira, água, lava, confete), bordas claras nas plataformas, decoração
+densa (árvores, bandeiras, arcos de largada/chegada, nuvens e ilhas com árvores),
+céu com sol e halo, neblina suave, **tone mapping ACES** + antialias e pixelRatio
+maior no tier alto. Personagem remodelado (cabeça separada, mochila nas costas,
+acessório preso na cabeça), nomes flutuantes pequenos por distância e HUD mobile
+sem sobreposição (classificação colapsável, mensagem em área livre).
 
-> Realismo fotográfico pesado não roda em celular fraco: a v2 entrega o máximo
-> visual mantendo a meta de **30–60 FPS** no A07/PC fraco. O FPS real só se confirma
-> no aparelho — o HUD mostra o contador ao vivo.
+**Pulo v3:** o toque no botão PULAR (ou espaço) entra numa **fila com buffer +
+coyote time** no instante em que aperta — não depende de segurar o dedo, e tem
+teste automatizado (`tests/test-jump.mjs`).
+
+**Qualidade adaptativa:** o tier alto é pesado e bonito de propósito; se o FPS
+cair, o jogo desce sozinho (pixelRatio, sombras, partículas, decoração) antes de
+chegar aos 30, e volta a subir quando sobra folga. Dá para travar em
+Leve/Normal/Alta nas Configurações.
+
+> O FPS real da v3 só se confirma no aparelho — o HUD mostra o contador ao vivo.
+> Se ficar abaixo de 30 mesmo adaptando, baixe para **Leve** nas Configurações.
 
 Tem ainda: lobby, contagem 3-2-1-JÁ sincronizada, classificação ao vivo, áudio gerado
 (WebAudio: menu/pulo/colisão/vitória) com volume/mudo, recorde por mapa e
@@ -81,26 +91,29 @@ ester-guys-pro/
 ├── client/            # jogo (Three.js local em vendor/, sem CDN)
 │   ├── index.html     # telas: menu, multiplayer, lobby, personagens, mapas, config
 │   ├── style.css
-│   ├── game.js        # física, mapas, bots, controles, áudio, rede
-│   └── visual.js      # v2: céu, nuvens/ilhas, partículas, qualidade adaptativa
+│   ├── game.js        # mapas, bots, controles, áudio, rede
+│   ├── physics.js     # física pura (pulo com buffer/coyote), testável em Node
+│   └── visual.js      # v3: céu c/ sol, sombras, texturas, qualidade adaptativa
 ├── server/server.js   # Node puro: HTTP + WebSocket (RFC 6455) na mesma porta
-└── tests/             # testes de multiplayer e da camada visual
+└── tests/             # pulo, multiplayer e camada visual
 ```
 
 - **Multiplayer real:** salas com código, sincronização de posição/animação a 15 Hz,
   obstáculos determinísticos pela mesma semente+relógio do servidor, contagem e
   classificação no servidor, **validação anti-teleporte**, limite de mensagens,
   **reconexão com token** (60 s para voltar sem perder a vaga), até 12 por sala.
-- **Física:** gravidade, colisão AABB com plataformas, plataformas móveis que carregam,
-  barras giratórias e pêndulos que empurram, trampolins, checkpoints e respawn.
-- **Leve:** poucos materiais (com cache por cor), luzes sem shadow map (sombra blob),
-  nuvens/ilhas/partículas instanciadas ou em pool, passo de física fixo 1/60.
+- **Física:** gravidade, colisão AABB com plataformas (pouso varrido, sem atravessar
+  caindo rápido), plataformas móveis que carregam, barras giratórias e pêndulos que
+  empurram, trampolins, checkpoints e respawn.
+- **Desempenho:** materiais/texturas com cache, nuvens/ilhas/árvores instanciadas,
+  partículas em pool, passo de física fixo 1/60 e qualidade adaptativa por FPS.
 
 ## ✅ Testes
 
 ```bash
-node tests/test-multiplayer.js
-node tests/test-visual.mjs
+node tests/test-jump.mjs        # pulo: toque rápido, buffer, coyote, pouso
+node tests/test-multiplayer.js  # servidor, salas, sincronização, reconexão
+node tests/test-visual.mjs      # qualidade adaptativa, partículas, pódio
 ```
 
 ## ⚠️ Limitações honestas

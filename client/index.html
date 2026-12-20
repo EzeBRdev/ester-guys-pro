@@ -17,7 +17,7 @@
     <div id="hud-pos">—</div>
     <div id="hud-fps">FPS —</div>
   </div>
-  <div id="hud-ranking"></div>
+  <div id="hud-ranking"><button id="btn-ranking" aria-label="Mostrar ou esconder classificação">🏆 ▾</button><div id="ranking-list"></div></div>
   <div id="hud-msg"></div>
   <button id="btn-pause" class="round-btn">⏸</button>
   <div id="joystick"><div id="joy-knob"></div></div>
@@ -28,7 +28,7 @@
 <!-- MENU -->
 <section id="screen-menu" class="screen">
   <div class="logo"><span class="logo-ester">ESTER</span><span class="logo-guys">GUYS</span><span class="logo-pro">PRO</span></div>
-  <p class="tagline">Corrida de obstáculos 3D no navegador — original, em português, sem instalar nada! (v2)</p>
+  <p class="tagline">Corrida de obstáculos 3D no navegador — original, em português, sem instalar nada! (v3)</p>
   <div class="menu-card">
     <label>Seu nome <input id="input-name" maxlength="16" placeholder="Ex.: Jogador"></label>
     <button id="btn-play" class="big primary">▶ JOGAR (contra bots)</button>
@@ -103,9 +103,9 @@
     <label class="check"><input id="cfg-mute" type="checkbox"> Mudo</label>
     <label>Qualidade
       <select id="cfg-quality">
-        <option value="leve">Leve (celular fraco)</option>
-        <option value="normal">Normal</option>
-        <option value="alta">Alta</option>
+        <option value="leve">Leve (celular fraco, sem sombra)</option>
+        <option value="normal">Normal (sombra + qualidade adaptativa)</option>
+        <option value="alta">Alta (máxima — cai sozinha se o FPS baixar)</option>
       </select>
     </label>
     <label>Sensibilidade da câmera <input id="cfg-sens" type="range" min="30" max="200"></label>

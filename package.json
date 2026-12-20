@@ -7,7 +7,7 @@
   "private": true,
   "scripts": {
     "start": "node server/server.js",
-    "test": "node tests/test-multiplayer.js && node tests/test-visual.mjs"
+    "test": "node tests/test-jump.mjs && node tests/test-multiplayer.js && node tests/test-visual.mjs"
   },
-  "version": "2.0.0"
+  "version": "3.0.0"
 }
