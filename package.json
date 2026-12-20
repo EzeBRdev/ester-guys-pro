@@ -1,0 +1,1 @@
+{"description":"Jogo 3D original de corrida de obstáculos para navegador, com multiplayer por salas (código de 6 letras).","engines":{"node":">=18"},"name":"ester-guys-pro","private":true,"scripts":{"start":"node server/server.js","test":"node tests/test-multiplayer.js"},"version":"1.0.0"}
