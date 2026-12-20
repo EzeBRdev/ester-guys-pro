@@ -328,10 +328,10 @@ function buildMap(mapId,seed=1){
   }
   // arco de largada
   if(spawn){for(const sx of[-1,1]){const post=new THREE.Mesh(CYL,MAT(0x06d6a0));
-      post.scale.set(0.32,4.6,0.32);post.position.set(spawn.x+4.4*sx,spawn.y+1.6,spawn.z-2);
+      post.scale.set(0.32,4.6,0.32);post.position.set(spawn.x+5.4*sx,spawn.y+1.6,spawn.z-6);
       post.castShadow=true;group.add(post);}
     const beam=new THREE.Mesh(BOX,MAT(0xffb703));beam.scale.set(9.6,1,0.65);
-    beam.position.set(spawn.x,spawn.y+4.1,spawn.z-2);beam.castShadow=true;group.add(beam);}
+    beam.scale.set(11.4,1,0.65);beam.position.set(spawn.x,spawn.y+4.1,spawn.z-6);beam.castShadow=true;group.add(beam);}
   if(finish){ // arco de chegada com bandeirinhas
     for(const sx of[-1,1]){const post=new THREE.Mesh(CYL,MAT(0xff5d8f));post.scale.set(0.35,5,0.35);
       post.position.set(finish.x+4.2*sx,finish.y+2,finish.z);post.castShadow=true;group.add(post);}
@@ -473,7 +473,11 @@ function botInput(a,dt){
   const target=(a.wp>=wps.length-1&&world.finish)?world.finish:wp;
   if(!target)return{x:0,z:0,jump:false};
   const dx=target.x-a.pos.x,dz=target.z-a.pos.z,d=Math.hypot(dx,dz)||1;
-  const needJump=a.ground&&((target.y>a.pos.y+0.7&&d<4.5)||(d>3&&Math.random()<dt*0.5));
+  let edge=false;
+  if(a.ground&&a.standing){const p=a.standing;
+    const px=a.pos.x+dx/d*1.35,pz=a.pos.z+dz/d*1.35;
+    edge=Math.abs(px-p.x)>p.w/2||Math.abs(pz-p.z)>p.d/2;}
+  const needJump=a.ground&&(edge||(target.y>a.pos.y+0.7&&d<4.5));
   return{x:dx/d*a.skill,z:dz/d*a.skill,jump:needJump};
 }
 function checkFinish(a){
@@ -682,6 +686,7 @@ function menuScene(){
 function previewChar(){if(preview){const pos=preview.pos.clone();scene.remove(preview.ch.group);
   preview=makeActor(cfg.name||'Você',cfg.color,cfg.acc);preview.pos.copy(pos);player=preview;actors=[preview];}}
 function bindUI(){
+  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(b)b.blur();});
   $('input-name').value=cfg.name;
   $('input-name').addEventListener('input',e=>{cfg.name=e.target.value.trim();persist();});
   document.body.addEventListener('pointerdown',()=>audioInit(),{once:true});
@@ -704,7 +709,7 @@ function bindUI(){
     menuScene();showScreen('screen-menu');};
   $('btn-ranking').onclick=()=>{const el=$('hud-ranking');
     el.classList.toggle('collapsed');
-    $('btn-ranking').textContent=el.classList.contains('collapsed')?'🏆 ▸':'🏆 ▾';};
+    $('btn-ranking').textContent=el.classList.contains('collapsed')?'★ ▸':'★ ▾';};
   $('btn-pause').onclick=()=>{if(game.phase==='playing'||game.phase==='countdown'){
     if(game.solo){game.phase='paused';toast('⏸ Pausado — toque em ▶ no menu p/ voltar (Jogar reinicia).');showScreen('screen-menu');$('hud').classList.add('hidden');}
     else toast('No multiplayer não dá pra pausar 😅');}};
@@ -806,4 +811,6 @@ function loop(now){
 }
 // ---------- início ----------
 bindUI();bindJoystick();refreshPickers();updateMenuRecord();menuScene();showScreen('screen-menu');
+window.__esterGuysPro={game,get player(){return player;},get actors(){return actors;},
+  get tier(){return curTier&&curTier.name;},pressJump};
 requestAnimationFrame(loop);
